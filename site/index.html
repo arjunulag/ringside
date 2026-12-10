@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Does 3D structure help call BRCA1 variants?</title>
+<style>
+*{box-sizing:border-box}
+.viz-root{
+  color-scheme:light;
+  --surface-1:#ffffff; --surface-2:#f7f7f7; --border:#e3e3e3;
+  --text-primary:#191919; --text-secondary:#666666;
+  --series-1:#257de0; --series-2:#f47230;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#191919; --surface-2:#202020; --border:#333333;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --series-1:#338ced; --series-2:#e76624;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#191919; --surface-2:#202020; --border:#333333;
+  --text-primary:#efefef; --text-secondary:#9c9c9c;
+  --series-1:#338ced; --series-2:#e76624;
+}
+html,body{margin:0;padding:0}
+body{background:var(--surface-1)}
+.viz-root{background:var(--surface-1);color:var(--text-primary);
+  font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  max-width:880px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:28px;line-height:1.25;margin:0 0 8px}
+h2{font-size:19px;margin:44px 0 10px}
+p{margin:0 0 14px} ul{padding-left:22px}
+.sub{color:var(--text-secondary);margin:0 0 24px}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px}
+.tile{flex:1 1 170px;border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface-2)}
+.tile .v{font-size:26px;font-weight:600}
+.tile .k{color:var(--text-secondary);font-size:13px;margin-top:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px;font-size:14px;color:var(--text-secondary)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.note{color:var(--text-secondary);font-size:13.5px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--text-secondary);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+svg{display:block;max-width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--border);stroke-width:1}
+.ax{fill:var(--text-secondary);font-size:12px}
+.lb{fill:var(--text-primary);font-size:12.5px}
+.s1{fill:var(--series-1)} .s2{fill:var(--series-2)}
+.mark{stroke:var(--surface-1);stroke-width:2;paint-order:stroke}
+details{margin:10px 0} summary{cursor:pointer;color:var(--text-secondary);font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<main class="viz-root">
+<h1>Does knowing the 3D structure help tell which BRCA1 variants break the protein?</h1>
+<p class="sub">481 single amino-acid changes in the BRCA1 RING domain, each measured in human cells,
+scored with evolutionary conservation, with 3D structure, and with both.</p>
+<div class="tiles"><div class="tile"><div class="v">0.91</div><div class="k">AUROC, conservation only</div></div><div class="tile"><div class="v">-0.002</div><div class="k">AUROC change from adding the NMR structure</div></div><div class="tile"><div class="v">42 / 42</div><div class="k">changes at zinc-holding residues that broke BRCA1</div></div><div class="tile"><div class="v">481</div><div class="k">variants scored (96 broken, 385 working)</div></div></div>
+<p class="note">AUROC: the chance a random broken variant is ranked as more harmful than a random working one.
+0.50 is a coin flip; 1.00 is perfect.</p>
+
+<h2>The short version</h2>
+<ul>
+<li>Conservation alone (how often each amino acid shows up at that spot across 11,735 related sequences)
+already gets an AUROC of 0.91.</li>
+<li>Adding the experimental NMR structure changed that by -0.002 (95% CI -0.014 to +0.010).
+Adding the AlphaFold structure changed it by +0.012 (95% CI -0.009 to +0.032). Neither is a real gain.</li>
+<li>The structure's strongest signal is the zinc sites: all 42 changes at the 8 zinc-holding residues broke BRCA1,
+versus 12% everywhere else. But those residues never vary in evolution, so conservation already flags them.</li>
+<li>The hard cases are far from the zinc. Within 6 A of a zinc, conservation scores 0.99;
+farther out it drops to 0.81, and position-level structure features don't recover it.</li>
+</ul>
+
+<h2>Where the broken variants are</h2>
+<div class="legend"><span><i class="sw" style="background:var(--series-2)"></i> holds a zinc in the NMR structure</span>
+<span><i class="sw" style="background:var(--series-1)"></i> other residues</span></div>
+<svg viewBox="0 0 780 300" role="img" aria-label="Average function score at each BRCA1 position">
+<line class="gl" x1="52" x2="764" y1="247.8" y2="247.8"/>
+<text class="ax" x="44" y="251.8" text-anchor="end">-3</text>
+<line class="gl" x1="52" x2="764" y1="181.0" y2="181.0"/>
+<text class="ax" x="44" y="185.0" text-anchor="end">-2</text>
+<line class="gl" x1="52" x2="764" y1="114.2" y2="114.2"/>
+<text class="ax" x="44" y="118.2" text-anchor="end">-1</text>
+<line class="gl" x1="52" x2="764" y1="47.4" y2="47.4"/>
+<text class="ax" x="44" y="51.4" text-anchor="end">0</text>
+<line x1="52" x2="764" y1="136.1" y2="136.1" stroke="var(--text-secondary)" stroke-dasharray="4 3" stroke-width="1.5"/>
+<text class="ax" x="764" y="152.1" text-anchor="end">broken below this line</text>
+<text class="ax" x="52.0" y="282" text-anchor="middle">1</text>
+<text class="ax" x="185.9" y="282" text-anchor="middle">20</text>
+<text class="ax" x="326.9" y="282" text-anchor="middle">40</text>
+<text class="ax" x="467.9" y="282" text-anchor="middle">60</text>
+<text class="ax" x="608.9" y="282" text-anchor="middle">80</text>
+<text class="ax" x="749.9" y="282" text-anchor="middle">100</text>
+<text class="ax" x="408.0" y="298" text-anchor="middle">BRCA1 residue</text>
+<circle class="s1 mark" cx="59.0" cy="92.5" r="4.5" data-tip="D2: mean score -0.68, 1 of 7 changes broken, 31.3 A from a zinc"/>
+<circle class="s1 mark" cx="66.1" cy="56.9" r="4.5" data-tip="L3: mean score -0.14, 0 of 4 changes broken, 31.8 A from a zinc"/>
+<circle class="s1 mark" cx="73.1" cy="60.9" r="4.5" data-tip="S4: mean score -0.20, 0 of 6 changes broken, 36.1 A from a zinc"/>
+<circle class="s1 mark" cx="80.2" cy="62.8" r="4.5" data-tip="A5: mean score -0.23, 0 of 6 changes broken, 33.6 A from a zinc"/>
+<circle class="s1 mark" cx="87.2" cy="47.8" r="4.5" data-tip="L6: mean score -0.01, 0 of 6 changes broken, 34.0 A from a zinc"/>
+<circle class="s1 mark" cx="94.3" cy="71.1" r="4.5" data-tip="R7: mean score -0.35, 0 of 6 changes broken, 31.0 A from a zinc"/>
+<circle class="s1 mark" cx="101.3" cy="78.5" r="4.5" data-tip="V8: mean score -0.47, 0 of 6 changes broken, 28.0 A from a zinc"/>
+<circle class="s1 mark" cx="108.4" cy="62.6" r="4.5" data-tip="E9: mean score -0.23, 0 of 6 changes broken, 27.0 A from a zinc"/>
+<circle class="s1 mark" cx="115.4" cy="72.9" r="4.5" data-tip="E10: mean score -0.38, 0 of 6 changes broken, 26.2 A from a zinc"/>
+<circle class="s1 mark" cx="122.5" cy="131.2" r="4.5" data-tip="V11: mean score -1.25, 2 of 5 changes broken, 24.0 A from a zinc"/>
+<circle class="s1 mark" cx="129.5" cy="71.2" r="4.5" data-tip="Q12: mean score -0.36, 1 of 6 changes broken, 21.9 A from a zinc"/>
+<circle class="s1 mark" cx="136.6" cy="53.9" r="4.5" data-tip="N13: mean score -0.10, 0 of 7 changes broken, 21.7 A from a zinc"/>
+<circle class="s1 mark" cx="143.6" cy="103.3" r="4.5" data-tip="V14: mean score -0.84, 2 of 6 changes broken, 20.4 A from a zinc"/>
+<circle class="s1 mark" cx="150.7" cy="133.5" r="4.5" data-tip="I15: mean score -1.29, 3 of 7 changes broken, 17.7 A from a zinc"/>
+<circle class="s1 mark" cx="157.7" cy="51.7" r="4.5" data-tip="N16: mean score -0.07, 0 of 7 changes broken, 16.3 A from a zinc"/>
+<circle class="s1 mark" cx="164.8" cy="88.9" r="4.5" data-tip="A17: mean score -0.62, 1 of 6 changes broken, 16.7 A from a zinc"/>
+<circle class="s1 mark" cx="171.8" cy="135.8" r="4.5" data-tip="M18: mean score -1.32, 3 of 6 changes broken, 14.8 A from a zinc"/>
+<circle class="s1 mark" cx="178.9" cy="80.5" r="4.5" data-tip="Q19: mean score -0.49, 1 of 6 changes broken, 10.6 A from a zinc"/>
+<circle class="s1 mark" cx="185.9" cy="70.3" r="4.5" data-tip="K20: mean score -0.34, 0 of 6 changes broken, 11.6 A from a zinc"/>
+<circle class="s1 mark" cx="193.0" cy="55.1" r="4.5" data-tip="I21: mean score -0.12, 0 of 7 changes broken, 11.7 A from a zinc"/>
+<circle class="s1 mark" cx="200.0" cy="106.0" r="4.5" data-tip="L22: mean score -0.88, 1 of 4 changes broken, 9.2 A from a zinc"/>
+<circle class="s1 mark" cx="207.1" cy="73.8" r="4.5" data-tip="E23: mean score -0.40, 0 of 6 changes broken, 7.0 A from a zinc"/>
+<circle class="s1 mark" cx="221.2" cy="68.4" r="4.5" data-tip="P25: mean score -0.31, 1 of 5 changes broken, 4.4 A from a zinc"/>
+<circle class="s1 mark" cx="228.2" cy="111.5" r="4.5" data-tip="I26: mean score -0.96, 2 of 6 changes broken, 2.2 A from a zinc"/>
+<circle class="s1 mark" cx="242.3" cy="91.9" r="4.5" data-tip="L28: mean score -0.67, 1 of 5 changes broken, 4.8 A from a zinc"/>
+<circle class="s1 mark" cx="249.4" cy="63.3" r="4.5" data-tip="E29: mean score -0.24, 0 of 6 changes broken, 3.6 A from a zinc"/>
+<circle class="s1 mark" cx="256.4" cy="53.7" r="4.5" data-tip="L30: mean score -0.10, 0 of 5 changes broken, 6.3 A from a zinc"/>
+<circle class="s1 mark" cx="263.5" cy="59.3" r="4.5" data-tip="I31: mean score -0.18, 0 of 7 changes broken, 4.4 A from a zinc"/>
+<circle class="s1 mark" cx="270.5" cy="49.1" r="4.5" data-tip="K32: mean score -0.03, 0 of 6 changes broken, 6.3 A from a zinc"/>
+<circle class="s1 mark" cx="277.6" cy="69.8" r="4.5" data-tip="E33: mean score -0.34, 0 of 6 changes broken, 7.5 A from a zinc"/>
+<circle class="s1 mark" cx="284.6" cy="155.4" r="4.5" data-tip="P34: mean score -1.62, 4 of 6 changes broken, 8.5 A from a zinc"/>
+<circle class="s1 mark" cx="291.7" cy="139.9" r="4.5" data-tip="V35: mean score -1.39, 3 of 6 changes broken, 8.2 A from a zinc"/>
+<circle class="s1 mark" cx="298.7" cy="48.3" r="4.5" data-tip="S36: mean score -0.01, 0 of 2 changes broken, 9.7 A from a zinc"/>
+<circle class="s1 mark" cx="305.8" cy="115.9" r="4.5" data-tip="T37: mean score -1.03, 2 of 6 changes broken, 6.0 A from a zinc"/>
+<circle class="s1 mark" cx="312.8" cy="53.1" r="4.5" data-tip="K38: mean score -0.09, 0 of 6 changes broken, 6.9 A from a zinc"/>
+<circle class="s1 mark" cx="326.9" cy="59.2" r="4.5" data-tip="D40: mean score -0.18, 0 of 7 changes broken, 6.1 A from a zinc"/>
+<circle class="s1 mark" cx="341.0" cy="57.8" r="4.5" data-tip="I42: mean score -0.16, 0 of 6 changes broken, 7.4 A from a zinc"/>
+<circle class="s1 mark" cx="348.1" cy="111.4" r="4.5" data-tip="F43: mean score -0.96, 0 of 6 changes broken, 4.9 A from a zinc"/>
+<circle class="s1 mark" cx="362.2" cy="98.9" r="4.5" data-tip="K45: mean score -0.77, 1 of 6 changes broken, 6.4 A from a zinc"/>
+<circle class="s1 mark" cx="369.2" cy="53.7" r="4.5" data-tip="F46: mean score -0.09, 0 of 6 changes broken, 5.8 A from a zinc"/>
+<circle class="s1 mark" cx="383.3" cy="110.4" r="4.5" data-tip="M48: mean score -0.94, 2 of 6 changes broken, 6.9 A from a zinc"/>
+<circle class="s1 mark" cx="390.4" cy="101.3" r="4.5" data-tip="L49: mean score -0.81, 1 of 5 changes broken, 8.7 A from a zinc"/>
+<circle class="s1 mark" cx="397.4" cy="50.7" r="4.5" data-tip="K50: mean score -0.05, 0 of 6 changes broken, 7.9 A from a zinc"/>
+<circle class="s1 mark" cx="404.5" cy="76.0" r="4.5" data-tip="L51: mean score -0.43, 1 of 6 changes broken, 8.7 A from a zinc"/>
+<circle class="s1 mark" cx="411.5" cy="90.6" r="4.5" data-tip="L52: mean score -0.65, 0 of 6 changes broken, 11.5 A from a zinc"/>
+<circle class="s1 mark" cx="418.6" cy="71.2" r="4.5" data-tip="N53: mean score -0.36, 0 of 7 changes broken, 12.8 A from a zinc"/>
+<circle class="s1 mark" cx="425.6" cy="67.1" r="4.5" data-tip="Q54: mean score -0.29, 0 of 6 changes broken, 12.9 A from a zinc"/>
+<circle class="s1 mark" cx="432.7" cy="47.5" r="4.5" data-tip="K55: mean score -0.00, 0 of 6 changes broken, 17.9 A from a zinc"/>
+<circle class="s1 mark" cx="439.7" cy="47.9" r="4.5" data-tip="K56: mean score -0.01, 0 of 6 changes broken, 15.1 A from a zinc"/>
+<circle class="s1 mark" cx="446.8" cy="43.9" r="4.5" data-tip="G57: mean score 0.05, 0 of 3 changes broken, 14.9 A from a zinc"/>
+<circle class="s1 mark" cx="453.8" cy="68.5" r="4.5" data-tip="P58: mean score -0.32, 1 of 5 changes broken, 12.3 A from a zinc"/>
+<circle class="s1 mark" cx="460.9" cy="50.9" r="4.5" data-tip="S59: mean score -0.05, 0 of 4 changes broken, 9.2 A from a zinc"/>
+<circle class="s1 mark" cx="467.9" cy="46.3" r="4.5" data-tip="Q60: mean score 0.02, 0 of 6 changes broken, 7.3 A from a zinc"/>
+<circle class="s1 mark" cx="482.0" cy="96.9" r="4.5" data-tip="P62: mean score -0.74, 0 of 6 changes broken, 5.9 A from a zinc"/>
+<circle class="s1 mark" cx="489.1" cy="45.1" r="4.5" data-tip="L63: mean score 0.03, 0 of 4 changes broken, 2.7 A from a zinc"/>
+<circle class="s1 mark" cx="503.2" cy="45.4" r="4.5" data-tip="K65: mean score 0.03, 0 of 6 changes broken, 4.5 A from a zinc"/>
+<circle class="s1 mark" cx="510.2" cy="57.1" r="4.5" data-tip="N66: mean score -0.14, 1 of 7 changes broken, 4.9 A from a zinc"/>
+<circle class="s1 mark" cx="517.3" cy="46.1" r="4.5" data-tip="D67: mean score 0.02, 0 of 7 changes broken, 5.4 A from a zinc"/>
+<circle class="s1 mark" cx="524.3" cy="85.6" r="4.5" data-tip="I68: mean score -0.57, 2 of 6 changes broken, 5.0 A from a zinc"/>
+<circle class="s1 mark" cx="531.4" cy="47.4" r="4.5" data-tip="T69: mean score 0.00, 0 of 5 changes broken, 10.3 A from a zinc"/>
+<circle class="s1 mark" cx="538.4" cy="57.1" r="4.5" data-tip="K70: mean score -0.15, 0 of 6 changes broken, 14.0 A from a zinc"/>
+<circle class="s1 mark" cx="545.5" cy="177.1" r="4.5" data-tip="R71: mean score -1.94, 6 of 6 changes broken, 15.1 A from a zinc"/>
+<circle class="s1 mark" cx="552.5" cy="85.1" r="4.5" data-tip="S72: mean score -0.56, 1 of 6 changes broken, 11.0 A from a zinc"/>
+<circle class="s1 mark" cx="559.6" cy="139.9" r="4.5" data-tip="L73: mean score -1.39, 2 of 4 changes broken, 10.6 A from a zinc"/>
+<circle class="s1 mark" cx="566.6" cy="89.1" r="4.5" data-tip="Q74: mean score -0.62, 0 of 6 changes broken, 12.2 A from a zinc"/>
+<circle class="s1 mark" cx="573.7" cy="58.3" r="4.5" data-tip="E75: mean score -0.16, 0 of 5 changes broken, 11.7 A from a zinc"/>
+<circle class="s1 mark" cx="580.7" cy="46.1" r="4.5" data-tip="S76: mean score 0.02, 0 of 6 changes broken, 14.1 A from a zinc"/>
+<circle class="s1 mark" cx="587.8" cy="65.1" r="4.5" data-tip="T77: mean score -0.27, 0 of 6 changes broken, 13.9 A from a zinc"/>
+<circle class="s1 mark" cx="594.8" cy="77.2" r="4.5" data-tip="R78: mean score -0.45, 0 of 5 changes broken, 11.0 A from a zinc"/>
+<circle class="s1 mark" cx="601.9" cy="73.0" r="4.5" data-tip="F79: mean score -0.38, 0 of 5 changes broken, 11.4 A from a zinc"/>
+<circle class="s1 mark" cx="608.9" cy="77.0" r="4.5" data-tip="S80: mean score -0.44, 1 of 6 changes broken, 12.3 A from a zinc"/>
+<circle class="s1 mark" cx="616.0" cy="79.4" r="4.5" data-tip="Q81: mean score -0.48, 0 of 6 changes broken, 15.5 A from a zinc"/>
+<circle class="s1 mark" cx="623.0" cy="181.3" r="4.5" data-tip="L82: mean score -2.00, 4 of 6 changes broken, 14.4 A from a zinc"/>
+<circle class="s1 mark" cx="630.1" cy="110.9" r="4.5" data-tip="V83: mean score -0.95, 2 of 5 changes broken, 10.1 A from a zinc"/>
+<circle class="s1 mark" cx="637.1" cy="84.7" r="4.5" data-tip="E84: mean score -0.56, 2 of 6 changes broken, 13.8 A from a zinc"/>
+<circle class="s1 mark" cx="644.2" cy="110.4" r="4.5" data-tip="E85: mean score -0.94, 2 of 6 changes broken, 16.6 A from a zinc"/>
+<circle class="s1 mark" cx="651.2" cy="136.8" r="4.5" data-tip="L86: mean score -1.34, 2 of 5 changes broken, 14.2 A from a zinc"/>
+<circle class="s1 mark" cx="658.3" cy="76.1" r="4.5" data-tip="L87: mean score -0.43, 0 of 5 changes broken, 13.0 A from a zinc"/>
+<circle class="s1 mark" cx="665.3" cy="56.7" r="4.5" data-tip="K88: mean score -0.14, 0 of 5 changes broken, 18.4 A from a zinc"/>
+<circle class="s1 mark" cx="672.4" cy="89.0" r="4.5" data-tip="I89: mean score -0.62, 1 of 7 changes broken, 19.7 A from a zinc"/>
+<circle class="s1 mark" cx="679.4" cy="71.8" r="4.5" data-tip="I90: mean score -0.37, 0 of 7 changes broken, 16.2 A from a zinc"/>
+<circle class="s1 mark" cx="686.5" cy="75.6" r="4.5" data-tip="C91: mean score -0.42, 0 of 6 changes broken, 20.1 A from a zinc"/>
+<circle class="s1 mark" cx="693.5" cy="171.1" r="4.5" data-tip="A92: mean score -1.85, 4 of 6 changes broken, 23.3 A from a zinc"/>
+<circle class="s1 mark" cx="700.6" cy="97.8" r="4.5" data-tip="F93: mean score -0.76, 2 of 6 changes broken, 23.7 A from a zinc"/>
+<circle class="s1 mark" cx="707.6" cy="88.8" r="4.5" data-tip="Q94: mean score -0.62, 1 of 6 changes broken, 20.6 A from a zinc"/>
+<circle class="s1 mark" cx="714.7" cy="108.7" r="4.5" data-tip="L95: mean score -0.92, 1 of 6 changes broken, 26.1 A from a zinc"/>
+<circle class="s1 mark" cx="721.7" cy="260.0" r="4.5" data-tip="D96: mean score -3.18, 7 of 7 changes broken, 28.5 A from a zinc"/>
+<circle class="s1 mark" cx="728.8" cy="124.5" r="4.5" data-tip="T97: mean score -1.15, 1 of 6 changes broken, 27.6 A from a zinc"/>
+<circle class="s1 mark" cx="735.8" cy="87.1" r="4.5" data-tip="G98: mean score -0.59, 1 of 6 changes broken, 27.5 A from a zinc"/>
+<circle class="s1 mark" cx="742.9" cy="65.9" r="4.5" data-tip="L99: mean score -0.28, 0 of 1 changes broken, 24.6 A from a zinc"/>
+<circle class="s1 mark" cx="749.9" cy="72.0" r="4.5" data-tip="E100: mean score -0.37, 0 of 1 changes broken, 22.7 A from a zinc"/>
+<circle class="s1 mark" cx="757.0" cy="82.8" r="4.5" data-tip="Y101: mean score -0.53, 0 of 2 changes broken, 15.5 A from a zinc"/>
+<circle class="s2 mark" cx="214.1" cy="191.5" r="6" data-tip="C24: mean score -2.16, 5 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="235.3" cy="186.7" r="6" data-tip="C27: mean score -2.09, 6 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="319.9" cy="205.9" r="6" data-tip="C39: mean score -2.37, 6 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="334.0" cy="191.9" r="6" data-tip="H41: mean score -2.16, 7 of 7 changes broken, 2.0 A from a zinc"/>
+<circle class="s2 mark" cx="355.1" cy="206.6" r="6" data-tip="C44: mean score -2.38, 6 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="376.3" cy="176.3" r="6" data-tip="C47: mean score -1.93, 6 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="475.0" cy="169.4" r="6" data-tip="C61: mean score -1.83, 5 of 6 changes broken, 2.4 A from a zinc"/>
+<circle class="s2 mark" cx="496.1" cy="176.4" r="6" data-tip="C64: mean score -1.93, 6 of 6 changes broken, 2.4 A from a zinc"/>
+</svg>
+<p class="note">Average function score of all measured changes at each residue (Findlay et al. 2018).
+Zinc-holding residues found from the structure, not typed in: zinc 1: C24, C27, C44, C47; zinc 2: C39, H41, C61, C64.</p>
+
+<h2>Every method, side by side</h2>
+<div class="legend"><span><i class="sw" style="background:var(--series-1)"></i> sequence only</span>
+<span><i class="sw" style="background:var(--series-2)"></i> uses 3D structure</span></div>
+<svg viewBox="0 0 780 434" role="img" aria-label="AUROC by method with 95% intervals">
+<line class="gl" x1="361.7" x2="361.7" y1="10" y2="400"/>
+<text class="ax" x="361.7" y="422" text-anchor="middle">0.5</text>
+<line class="gl" x1="433.3" x2="433.3" y1="10" y2="400" stroke-dasharray="3 3"/>
+<text class="ax" x="433.3" y="422" text-anchor="middle">0.6</text>
+<line class="gl" x1="505.0" x2="505.0" y1="10" y2="400" stroke-dasharray="3 3"/>
+<text class="ax" x="505.0" y="422" text-anchor="middle">0.7</text>
+<line class="gl" x1="576.7" x2="576.7" y1="10" y2="400" stroke-dasharray="3 3"/>
+<text class="ax" x="576.7" y="422" text-anchor="middle">0.8</text>
+<line class="gl" x1="648.3" x2="648.3" y1="10" y2="400" stroke-dasharray="3 3"/>
+<text class="ax" x="648.3" y="422" text-anchor="middle">0.9</text>
+<line class="gl" x1="720.0" x2="720.0" y1="10" y2="400" stroke-dasharray="3 3"/>
+<text class="ax" x="720.0" y="422" text-anchor="middle">1.0</text>
+<text class="ax" x="361.7" y="6" text-anchor="middle">coin flip</text>
+<g data-tip="Conservation + AlphaFold structure (model): AUROC 0.922 (95% CI 0.885 to 0.951)"><rect x="0" y="15.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="33.0" text-anchor="end">Conservation + AlphaFold structure (model)</text>
+<rect class="s2 mark" x="290.0" y="21.0" width="374.1" height="16" rx="4"/>
+<line x1="637.6" x2="684.9" y1="29.0" y2="29.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="637.6" x2="637.6" y1="24.0" y2="34.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="684.9" x2="684.9" y1="24.0" y2="34.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="692.9" y="33.0">0.92</text></g>
+<g data-tip="Conservation + NMR structure (model): AUROC 0.908 (95% CI 0.871 to 0.939)"><rect x="0" y="47.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="65.0" text-anchor="end">Conservation + NMR structure (model)</text>
+<rect class="s2 mark" x="290.0" y="53.0" width="364.1" height="16" rx="4"/>
+<line x1="627.5" x2="676.3" y1="61.0" y2="61.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="627.5" x2="627.5" y1="56.0" y2="66.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="676.3" x2="676.3" y1="56.0" y2="66.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="684.3" y="65.0">0.91</text></g>
+<g data-tip="Conservation only (model): AUROC 0.909 (95% CI 0.873 to 0.941)"><rect x="0" y="79.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="97.0" text-anchor="end">Conservation only (model)</text>
+<rect class="s1 mark" x="290.0" y="85.0" width="364.8" height="16" rx="4"/>
+<line x1="629.0" x2="677.7" y1="93.0" y2="93.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="629.0" x2="629.0" y1="88.0" y2="98.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="677.7" x2="677.7" y1="88.0" y2="98.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="685.7" y="97.0">0.91</text></g>
+<g data-tip="NMR structure only (model): AUROC 0.584 (95% CI 0.517 to 0.648)"><rect x="0" y="111.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="129.0" text-anchor="end">NMR structure only (model)</text>
+<rect class="s2 mark" x="290.0" y="117.0" width="131.9" height="16" rx="4"/>
+<line x1="373.9" x2="467.7" y1="125.0" y2="125.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="373.9" x2="373.9" y1="120.0" y2="130.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="467.7" x2="467.7" y1="120.0" y2="130.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="475.7" y="129.0">0.58</text></g>
+<g data-tip="Conservation alone (raw score): AUROC 0.903 (95% CI 0.861 to 0.938)"><rect x="0" y="143.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="161.0" text-anchor="end">Conservation alone (raw score)</text>
+<rect class="s1 mark" x="290.0" y="149.0" width="360.5" height="16" rx="4"/>
+<line x1="620.4" x2="675.6" y1="157.0" y2="157.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="620.4" x2="620.4" y1="152.0" y2="162.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="675.6" x2="675.6" y1="152.0" y2="162.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="683.6" y="161.0">0.90</text></g>
+<g data-tip="BLOSUM62 (raw score): AUROC 0.800 (95% CI 0.755 to 0.841)"><rect x="0" y="175.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="193.0" text-anchor="end">BLOSUM62 (raw score)</text>
+<rect class="s1 mark" x="290.0" y="181.0" width="286.7" height="16" rx="4"/>
+<line x1="544.4" x2="606.0" y1="189.0" y2="189.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="544.4" x2="544.4" y1="184.0" y2="194.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="606.0" x2="606.0" y1="184.0" y2="194.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="614.0" y="193.0">0.80</text></g>
+<g data-tip="Closeness to zinc, AlphaFold: AUROC 0.707 (95% CI 0.637 to 0.775)"><rect x="0" y="207.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="225.0" text-anchor="end">Closeness to zinc, AlphaFold</text>
+<rect class="s2 mark" x="290.0" y="213.0" width="220.0" height="16" rx="4"/>
+<line x1="459.9" x2="558.8" y1="221.0" y2="221.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="459.9" x2="459.9" y1="216.0" y2="226.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="558.8" x2="558.8" y1="216.0" y2="226.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="566.8" y="225.0">0.71</text></g>
+<g data-tip="Closeness to zinc, NMR: AUROC 0.704 (95% CI 0.634 to 0.771)"><rect x="0" y="239.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="257.0" text-anchor="end">Closeness to zinc, NMR</text>
+<rect class="s2 mark" x="290.0" y="245.0" width="217.9" height="16" rx="4"/>
+<line x1="457.7" x2="555.9" y1="253.0" y2="253.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="457.7" x2="457.7" y1="248.0" y2="258.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="555.9" x2="555.9" y1="248.0" y2="258.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="563.9" y="257.0">0.70</text></g>
+<g data-tip="AlphaFold pLDDT: AUROC 0.695 (95% CI 0.639 to 0.750)"><rect x="0" y="271.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="289.0" text-anchor="end">AlphaFold pLDDT</text>
+<rect class="s2 mark" x="290.0" y="277.0" width="211.4" height="16" rx="4"/>
+<line x1="461.3" x2="540.8" y1="285.0" y2="285.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="461.3" x2="461.3" y1="280.0" y2="290.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="540.8" x2="540.8" y1="280.0" y2="290.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="548.8" y="289.0">0.69</text></g>
+<g data-tip="Burial, AlphaFold: AUROC 0.654 (95% CI 0.588 to 0.711)"><rect x="0" y="303.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="321.0" text-anchor="end">Burial, AlphaFold</text>
+<rect class="s2 mark" x="290.0" y="309.0" width="182.0" height="16" rx="4"/>
+<line x1="424.7" x2="512.9" y1="317.0" y2="317.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="424.7" x2="424.7" y1="312.0" y2="322.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="512.9" x2="512.9" y1="312.0" y2="322.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="520.9" y="321.0">0.65</text></g>
+<g data-tip="Burial, NMR: AUROC 0.630 (95% CI 0.563 to 0.689)"><rect x="0" y="335.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="353.0" text-anchor="end">Burial, NMR</text>
+<rect class="s2 mark" x="290.0" y="341.0" width="164.8" height="16" rx="4"/>
+<line x1="406.8" x2="497.1" y1="349.0" y2="349.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="406.8" x2="406.8" y1="344.0" y2="354.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="497.1" x2="497.1" y1="344.0" y2="354.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="505.1" y="353.0">0.63</text></g>
+<g data-tip="Closeness to BARD1, NMR: AUROC 0.485 (95% CI 0.422 to 0.546)"><rect x="0" y="367.0" width="780" height="30" fill="transparent"/>
+<text class="lb" x="278" y="385.0" text-anchor="end">Closeness to BARD1, NMR</text>
+<rect class="s2 mark" x="290.0" y="373.0" width="60.9" height="16" rx="4"/>
+<line x1="305.8" x2="394.6" y1="381.0" y2="381.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="305.8" x2="305.8" y1="376.0" y2="386.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="394.6" x2="394.6" y1="376.0" y2="386.0" stroke="var(--text-primary)" stroke-width="1.5"/>
+<text class="lb" x="402.6" y="385.0">0.48</text></g>
+</svg>
+<p class="note">"Model" rows are a logistic regression scored with 5-fold cross-validation, with folds split by residue so
+the model never sees another change at the same spot while being tested on it. Across 20 different
+fold splits, conservation only averaged 0.909, conservation + NMR
+0.913, and conservation + AlphaFold
+0.924. Whiskers: 95% bootstrap intervals.</p>
+
+<h2>How it works</h2>
+<ol>
+<li>Take the saturation genome editing scores for BRCA1 (every possible single-letter DNA change, tested in human cells) and
+translate each DNA change into its amino-acid change. Keep residues 2-101.</li>
+<li>Label each change "broken" or "working" with the paper's cut-offs, and drop the 31 whose mRNA was depleted
+(those likely break splicing, not the protein).</li>
+<li>Score each change by conservation (an MSA of related sequences) and by BLOSUM62.</li>
+<li>Measure where each residue sits in two structures: the NMR structure of BRCA1 bound to BARD1 with its zincs (PDB 1JM7),
+and the AlphaFold model. Features: burial, distance to a zinc, distance to BARD1, AlphaFold confidence.</li>
+<li>Compare everything with AUROC, and fit cross-validated models with and without structure.</li>
+</ol>
+
+<h2>Honest limitations</h2>
+<ul>
+<li>Structure features here are per residue. They can't tell a harmless swap from a harmful one at the same spot; a model that
+folds each mutant could, and that is the obvious next step. I didn't do it here: I only had a laptop CPU.</li>
+<li>One domain, 99 residues. The RING domain is small and zinc-dominated, so this may not hold for larger domains.</li>
+<li>The 6 A zinc cut-off is one choice; I didn't tune it.</li>
+<li>The NMR file has many models; I used model 1.</li>
+</ul>
+
+<details><summary>Per-residue table (100 rows)</summary>
+<table><thead><tr><th>Residue</th><th class="n">Changes</th><th class="n">Broken</th><th class="n">Mean score</th>
+<th class="n">To zinc (A)</th><th class="n">Burial</th><th class="n">pLDDT</th></tr></thead><tbody>
+<tr><td><code>D2</code></td><td class="n">7</td><td class="n">1</td><td class="n">-0.68</td><td class="n">31.3</td><td class="n">14</td><td class="n">45</td></tr><tr><td><code>L3</code></td><td class="n">4</td><td class="n">0</td><td class="n">-0.14</td><td class="n">31.8</td><td class="n">12</td><td class="n">51</td></tr><tr><td><code>S4</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.20</td><td class="n">36.1</td><td class="n">8</td><td class="n">58</td></tr><tr><td><code>A5</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.23</td><td class="n">33.6</td><td class="n">11</td><td class="n">61</td></tr><tr><td><code>L6</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.01</td><td class="n">34.0</td><td class="n">9</td><td class="n">63</td></tr><tr><td><code>R7</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.35</td><td class="n">31.0</td><td class="n">9</td><td class="n">76</td></tr><tr><td><code>V8</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.47</td><td class="n">28.0</td><td class="n">15</td><td class="n">82</td></tr><tr><td><code>E9</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.23</td><td class="n">27.0</td><td class="n">12</td><td class="n">82</td></tr><tr><td><code>E10</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.38</td><td class="n">26.2</td><td class="n">10</td><td class="n">86</td></tr><tr><td><code>V11</code></td><td class="n">5</td><td class="n">2</td><td class="n">-1.25</td><td class="n">24.0</td><td class="n">11</td><td class="n">87</td></tr><tr><td><code>Q12</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.36</td><td class="n">21.9</td><td class="n">19</td><td class="n">88</td></tr><tr><td><code>N13</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.10</td><td class="n">21.7</td><td class="n">11</td><td class="n">89</td></tr><tr><td><code>V14</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.84</td><td class="n">20.4</td><td class="n">10</td><td class="n">91</td></tr><tr><td><code>I15</code></td><td class="n">7</td><td class="n">3</td><td class="n">-1.29</td><td class="n">17.7</td><td class="n">16</td><td class="n">91</td></tr><tr><td><code>N16</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.07</td><td class="n">16.3</td><td class="n">14</td><td class="n">88</td></tr><tr><td><code>A17</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.62</td><td class="n">16.7</td><td class="n">11</td><td class="n">91</td></tr><tr><td><code>M18</code></td><td class="n">6</td><td class="n">3</td><td class="n">-1.32</td><td class="n">14.8</td><td class="n">14</td><td class="n">91</td></tr><tr><td><code>Q19</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.49</td><td class="n">10.6</td><td class="n">16</td><td class="n">90</td></tr><tr><td><code>K20</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.34</td><td class="n">11.6</td><td class="n">12</td><td class="n">89</td></tr><tr><td><code>I21</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.12</td><td class="n">11.7</td><td class="n">12</td><td class="n">90</td></tr><tr><td><code>L22</code></td><td class="n">4</td><td class="n">1</td><td class="n">-0.88</td><td class="n">9.2</td><td class="n">23</td><td class="n">91</td></tr><tr><td><code>E23</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.40</td><td class="n">7.0</td><td class="n">20</td><td class="n">91</td></tr><tr><td><code>C24</code></td><td class="n">6</td><td class="n">5</td><td class="n">-2.16</td><td class="n">2.4</td><td class="n">18</td><td class="n">93</td></tr><tr><td><code>P25</code></td><td class="n">5</td><td class="n">1</td><td class="n">-0.31</td><td class="n">4.4</td><td class="n">19</td><td class="n">89</td></tr><tr><td><code>I26</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.96</td><td class="n">2.2</td><td class="n">14</td><td class="n">89</td></tr><tr><td><code>C27</code></td><td class="n">6</td><td class="n">6</td><td class="n">-2.09</td><td class="n">2.4</td><td class="n">11</td><td class="n">92</td></tr><tr><td><code>L28</code></td><td class="n">5</td><td class="n">1</td><td class="n">-0.67</td><td class="n">4.8</td><td class="n">10</td><td class="n">89</td></tr><tr><td><code>E29</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.24</td><td class="n">3.6</td><td class="n">12</td><td class="n">89</td></tr><tr><td><code>L30</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.10</td><td class="n">6.3</td><td class="n">18</td><td class="n">91</td></tr><tr><td><code>I31</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.18</td><td class="n">4.4</td><td class="n">22</td><td class="n">92</td></tr><tr><td><code>K32</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.03</td><td class="n">6.3</td><td class="n">19</td><td class="n">89</td></tr><tr><td><code>E33</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.34</td><td class="n">7.5</td><td class="n">18</td><td class="n">90</td></tr><tr><td><code>P34</code></td><td class="n">6</td><td class="n">4</td><td class="n">-1.62</td><td class="n">8.5</td><td class="n">24</td><td class="n">92</td></tr><tr><td><code>V35</code></td><td class="n">6</td><td class="n">3</td><td class="n">-1.39</td><td class="n">8.2</td><td class="n">24</td><td class="n">91</td></tr><tr><td><code>S36</code></td><td class="n">2</td><td class="n">0</td><td class="n">-0.01</td><td class="n">9.7</td><td class="n">20</td><td class="n">92</td></tr><tr><td><code>T37</code></td><td class="n">6</td><td class="n">2</td><td class="n">-1.03</td><td class="n">6.0</td><td class="n">23</td><td class="n">89</td></tr><tr><td><code>K38</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.09</td><td class="n">6.9</td><td class="n">18</td><td class="n">86</td></tr><tr><td><code>C39</code></td><td class="n">6</td><td class="n">6</td><td class="n">-2.37</td><td class="n">2.4</td><td class="n">17</td><td class="n">89</td></tr><tr><td><code>D40</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.18</td><td class="n">6.1</td><td class="n">10</td><td class="n">87</td></tr><tr><td><code>H41</code></td><td class="n">7</td><td class="n">7</td><td class="n">-2.16</td><td class="n">2.0</td><td class="n">16</td><td class="n">90</td></tr><tr><td><code>I42</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.16</td><td class="n">7.4</td><td class="n">26</td><td class="n">92</td></tr><tr><td><code>F43</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.96</td><td class="n">4.9</td><td class="n">25</td><td class="n">93</td></tr><tr><td><code>C44</code></td><td class="n">6</td><td class="n">6</td><td class="n">-2.38</td><td class="n">2.4</td><td class="n">21</td><td class="n">93</td></tr><tr><td><code>K45</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.77</td><td class="n">6.4</td><td class="n">18</td><td class="n">92</td></tr><tr><td><code>F46</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.09</td><td class="n">5.8</td><td class="n">13</td><td class="n">92</td></tr><tr><td><code>C47</code></td><td class="n">6</td><td class="n">6</td><td class="n">-1.93</td><td class="n">2.4</td><td class="n">16</td><td class="n">92</td></tr><tr><td><code>M48</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.94</td><td class="n">6.9</td><td class="n">22</td><td class="n">90</td></tr><tr><td><code>L49</code></td><td class="n">5</td><td class="n">1</td><td class="n">-0.81</td><td class="n">8.7</td><td class="n">12</td><td class="n">87</td></tr><tr><td><code>K50</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.05</td><td class="n">7.9</td><td class="n">11</td><td class="n">87</td></tr><tr><td><code>L51</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.43</td><td class="n">8.7</td><td class="n">20</td><td class="n">85</td></tr><tr><td><code>L52</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.65</td><td class="n">11.5</td><td class="n">17</td><td class="n">84</td></tr><tr><td><code>N53</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.36</td><td class="n">12.8</td><td class="n">13</td><td class="n">81</td></tr><tr><td><code>Q54</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.29</td><td class="n">12.9</td><td class="n">11</td><td class="n">73</td></tr><tr><td><code>K55</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.00</td><td class="n">17.9</td><td class="n">9</td><td class="n">64</td></tr><tr><td><code>K56</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.01</td><td class="n">15.1</td><td class="n">9</td><td class="n">60</td></tr><tr><td><code>G57</code></td><td class="n">3</td><td class="n">0</td><td class="n">0.05</td><td class="n">14.9</td><td class="n">12</td><td class="n">64</td></tr><tr><td><code>P58</code></td><td class="n">5</td><td class="n">1</td><td class="n">-0.32</td><td class="n">12.3</td><td class="n">16</td><td class="n">64</td></tr><tr><td><code>S59</code></td><td class="n">4</td><td class="n">0</td><td class="n">-0.05</td><td class="n">9.2</td><td class="n">21</td><td class="n">73</td></tr><tr><td><code>Q60</code></td><td class="n">6</td><td class="n">0</td><td class="n">0.02</td><td class="n">7.3</td><td class="n">17</td><td class="n">83</td></tr><tr><td><code>C61</code></td><td class="n">6</td><td class="n">5</td><td class="n">-1.83</td><td class="n">2.4</td><td class="n">20</td><td class="n">88</td></tr><tr><td><code>P62</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.74</td><td class="n">5.9</td><td class="n">13</td><td class="n">86</td></tr><tr><td><code>L63</code></td><td class="n">4</td><td class="n">0</td><td class="n">0.03</td><td class="n">2.7</td><td class="n">11</td><td class="n">86</td></tr><tr><td><code>C64</code></td><td class="n">6</td><td class="n">6</td><td class="n">-1.93</td><td class="n">2.4</td><td class="n">9</td><td class="n">89</td></tr><tr><td><code>K65</code></td><td class="n">6</td><td class="n">0</td><td class="n">0.03</td><td class="n">4.5</td><td class="n">9</td><td class="n">85</td></tr><tr><td><code>N66</code></td><td class="n">7</td><td class="n">1</td><td class="n">-0.14</td><td class="n">4.9</td><td class="n">13</td><td class="n">83</td></tr><tr><td><code>D67</code></td><td class="n">7</td><td class="n">0</td><td class="n">0.02</td><td class="n">5.4</td><td class="n">13</td><td class="n">83</td></tr><tr><td><code>I68</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.57</td><td class="n">5.0</td><td class="n">22</td><td class="n">82</td></tr><tr><td><code>T69</code></td><td class="n">5</td><td class="n">0</td><td class="n">0.00</td><td class="n">10.3</td><td class="n">18</td><td class="n">83</td></tr><tr><td><code>K70</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.15</td><td class="n">14.0</td><td class="n">16</td><td class="n">83</td></tr><tr><td><code>R71</code></td><td class="n">6</td><td class="n">6</td><td class="n">-1.94</td><td class="n">15.1</td><td class="n">9</td><td class="n">83</td></tr><tr><td><code>S72</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.56</td><td class="n">11.0</td><td class="n">10</td><td class="n">82</td></tr><tr><td><code>L73</code></td><td class="n">4</td><td class="n">2</td><td class="n">-1.39</td><td class="n">10.6</td><td class="n">19</td><td class="n">87</td></tr><tr><td><code>Q74</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.62</td><td class="n">12.2</td><td class="n">14</td><td class="n">88</td></tr><tr><td><code>E75</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.16</td><td class="n">11.7</td><td class="n">14</td><td class="n">89</td></tr><tr><td><code>S76</code></td><td class="n">6</td><td class="n">0</td><td class="n">0.02</td><td class="n">14.1</td><td class="n">13</td><td class="n">86</td></tr><tr><td><code>T77</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.27</td><td class="n">13.9</td><td class="n">14</td><td class="n">88</td></tr><tr><td><code>R78</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.45</td><td class="n">11.0</td><td class="n">13</td><td class="n">89</td></tr><tr><td><code>F79</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.38</td><td class="n">11.4</td><td class="n">19</td><td class="n">91</td></tr><tr><td><code>S80</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.44</td><td class="n">12.3</td><td class="n">16</td><td class="n">90</td></tr><tr><td><code>Q81</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.48</td><td class="n">15.5</td><td class="n">13</td><td class="n">90</td></tr><tr><td><code>L82</code></td><td class="n">6</td><td class="n">4</td><td class="n">-2.00</td><td class="n">14.4</td><td class="n">15</td><td class="n">92</td></tr><tr><td><code>V83</code></td><td class="n">5</td><td class="n">2</td><td class="n">-0.95</td><td class="n">10.1</td><td class="n">20</td><td class="n">91</td></tr><tr><td><code>E84</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.56</td><td class="n">13.8</td><td class="n">14</td><td class="n">91</td></tr><tr><td><code>E85</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.94</td><td class="n">16.6</td><td class="n">10</td><td class="n">91</td></tr><tr><td><code>L86</code></td><td class="n">5</td><td class="n">2</td><td class="n">-1.34</td><td class="n">14.2</td><td class="n">16</td><td class="n">92</td></tr><tr><td><code>L87</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.43</td><td class="n">13.0</td><td class="n">14</td><td class="n">91</td></tr><tr><td><code>K88</code></td><td class="n">5</td><td class="n">0</td><td class="n">-0.14</td><td class="n">18.4</td><td class="n">10</td><td class="n">92</td></tr><tr><td><code>I89</code></td><td class="n">7</td><td class="n">1</td><td class="n">-0.62</td><td class="n">19.7</td><td class="n">12</td><td class="n">91</td></tr><tr><td><code>I90</code></td><td class="n">7</td><td class="n">0</td><td class="n">-0.37</td><td class="n">16.2</td><td class="n">19</td><td class="n">90</td></tr><tr><td><code>C91</code></td><td class="n">6</td><td class="n">0</td><td class="n">-0.42</td><td class="n">20.1</td><td class="n">12</td><td class="n">89</td></tr><tr><td><code>A92</code></td><td class="n">6</td><td class="n">4</td><td class="n">-1.85</td><td class="n">23.3</td><td class="n">11</td><td class="n">89</td></tr><tr><td><code>F93</code></td><td class="n">6</td><td class="n">2</td><td class="n">-0.76</td><td class="n">23.7</td><td class="n">19</td><td class="n">90</td></tr><tr><td><code>Q94</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.62</td><td class="n">20.6</td><td class="n">14</td><td class="n">90</td></tr><tr><td><code>L95</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.92</td><td class="n">26.1</td><td class="n">11</td><td class="n">87</td></tr><tr><td><code>D96</code></td><td class="n">7</td><td class="n">7</td><td class="n">-3.18</td><td class="n">28.5</td><td class="n">11</td><td class="n">86</td></tr><tr><td><code>T97</code></td><td class="n">6</td><td class="n">1</td><td class="n">-1.15</td><td class="n">27.6</td><td class="n">17</td><td class="n">84</td></tr><tr><td><code>G98</code></td><td class="n">6</td><td class="n">1</td><td class="n">-0.59</td><td class="n">27.5</td><td class="n">15</td><td class="n">80</td></tr><tr><td><code>L99</code></td><td class="n">1</td><td class="n">0</td><td class="n">-0.28</td><td class="n">24.6</td><td class="n">17</td><td class="n">77</td></tr><tr><td><code>E100</code></td><td class="n">1</td><td class="n">0</td><td class="n">-0.37</td><td class="n">22.7</td><td class="n">10</td><td class="n">72</td></tr><tr><td><code>Y101</code></td><td class="n">2</td><td class="n">0</td><td class="n">-0.53</td><td class="n">15.5</td><td class="n">13</td><td class="n">69</td></tr>
+</tbody></table></details>
+
+<p class="note">Data: BRCA1 SGE scores, MaveDB <code>urn:mavedb:00000097-0-2</code> (Findlay et al., Nature 2018);
+PDB 1JM7 (Brzovic et al. 2001); AlphaFold DB AF-P38398-F1; RefSeq NM_007294.3 / NP_009225.1; MSA from the ColabFold MMseqs2 server.
+All public. No patient data.</p>
+</main>
+<script>
+document.querySelectorAll('[data-tip]').forEach(function(el){
+  el.addEventListener('mouseenter',function(){
+    var t=document.createElement('div');t.id='tip';t.textContent=el.getAttribute('data-tip');
+    t.style.cssText='position:fixed;z-index:9;pointer-events:none;background:var(--surface-2);color:var(--text-primary);'+
+      'border:1px solid var(--border);border-radius:7px;padding:6px 9px;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;'+
+      'box-shadow:0 2px 10px rgba(0,0,0,.14)';
+    document.querySelector('.viz-root').appendChild(t);
+    var r=el.getBoundingClientRect();
+    t.style.left=Math.min(window.innerWidth-t.offsetWidth-8,Math.max(8,r.left+r.width/2-t.offsetWidth/2))+'px';
+    t.style.top=Math.max(8,r.top-t.offsetHeight-8)+'px';
+  });
+  el.addEventListener('mouseleave',function(){var t=document.getElementById('tip');if(t)t.remove();});
+});
+</script>
+</body>
+</html>
