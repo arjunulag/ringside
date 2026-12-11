@@ -216,7 +216,7 @@ already gets an AUROC of {cv["conservation only"]["auroc_seed0"]:.2f}.</li>
 <li>Adding the experimental NMR structure changed that by {g_nmr["auroc_gain"]:+.3f} (95% CI {g_nmr["ci95"][0]:+.3f} to {g_nmr["ci95"][1]:+.3f}).
 Adding the AlphaFold structure changed it by {g_af["auroc_gain"]:+.3f} (95% CI {g_af["ci95"][0]:+.3f} to {g_af["ci95"][1]:+.3f}). Neither is a real gain.</li>
 <li>The structure's strongest signal is the zinc sites: all {zl["LOF"]} changes at the 8 zinc-holding residues broke BRCA1,
-versus {other["LOF_rate"] * 100:.0f}% everywhere else. But those residues never vary in evolution, so conservation already flags them.</li>
+versus {other["LOF_rate"] * 100:.0f}% everywhere else. But those residues almost never vary in evolution, so conservation already flags them.</li>
 <li>The hard cases are far from the zinc. Within 6 A of a zinc, conservation scores {within["within 6 A of a zinc"]["auroc_conservation"]:.2f};
 farther out it drops to {within["farther than 6 A"]["auroc_conservation"]:.2f}, and position-level structure features don't recover it.</li>
 </ul>

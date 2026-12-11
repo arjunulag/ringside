@@ -36,7 +36,7 @@ All numbers are in `results/summary.json`. AUROC is the chance that a random bro
 | Closeness to BARD1, NMR (single score) | 0.485 | 0.422 to 0.546 |
 
 - **Adding structure didn't help.** The change from adding the NMR structure was -0.002 (95% CI -0.014 to +0.010). Adding AlphaFold's was +0.012 (-0.009 to +0.032). Across 20 fold splits, the averages were 0.909, 0.913 and 0.924.
-- **The structure's signal is the zinc sites, and evolution already knows them.** All 42 changes at the 8 zinc-holding residues (C24, C27, C44, C47 and C39, H41, C61, C64) broke BRCA1, against 12% elsewhere. Those residues never vary across related sequences, so conservation flags them anyway.
+- **The structure's signal is the zinc sites, and evolution already knows them.** All 42 changes at the 8 zinc-holding residues (C24, C27, C44, C47 and C39, H41, C61, C64) broke BRCA1, against 12% elsewhere. Those residues almost never vary across related sequences, so conservation flags them anyway.
 - **The hard cases are away from the zinc.** Within 6 A of a zinc, conservation gets 0.992. Farther out it gets 0.813, and per-residue structure features don't close that gap.
 - **The AlphaFold model did as well as the experimental structure** on every structure feature (closeness to zinc 0.707 vs 0.704, burial 0.654 vs 0.630), even though it has no zinc ions or BARD1 in it.
 - **Closeness to BARD1 had no signal (0.485),** even though binding BARD1 is a main job of the RING domain.
